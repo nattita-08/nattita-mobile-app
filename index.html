@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ระบบจองห้องประชุม | Meeting Room Booking</title>
+  
+  <!-- Google Fonts: Silkscreen, Press Start 2P, Chakra Petch & Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Press+Start+2P&family=Prompt:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Mobile Viewport Wrapper (Mobile-first 375x812 frame mockup for desktop) -->
+  <div class="mobile-device-container">
+    <div class="app-wrapper">
+
+      <!-- Demo Toolbar (สำหรับทดสอบสลับบทบาทสิทธิ์ผู้ใช้ FR-01, FR-05, FR-08) -->
+      <aside class="demo-role-bar" aria-label="แถบทดสอบสิทธิ์">
+        <span>🧪 ทดสอบสิทธิ์ (Demo Role):</span>
+        <select id="roleSwitcherSelect" class="demo-role-select" aria-label="สลับสิทธิ์ผู้ใช้งาน">
+          <option value="usr-01">สมชาย (ผู้จองทั่วไป)</option>
+          <option value="usr-02">วิภาดา (ผู้อนุมัติ/Approver)</option>
+          <option value="usr-03">กิตติศักดิ์ (Admin/ช่างดูแล)</option>
+        </select>
+      </aside>
+
+      <!-- Mock Simulation Notice Banner -->
+      <div class="mock-notice-banner" role="status">
+        <span>⚠️</span>
+        <span>โหมดข้อมูลจำลอง Client-side Mock (ไม่เชื่อมต่อ Backend จริง)</span>
+      </div>
+
+      <!-- App Header -->
+      <header class="app-header" id="appHeader">
+        <div class="header-brand">
+          <div class="logo-icon">🏢</div>
+          <div class="header-title-wrap">
+            <h1 class="header-title">ระบบจองห้องประชุม</h1>
+            <p class="header-subtitle" id="headerUserSubtitle">คุณสมชาย ใจดี (ผู้จอง)</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <!-- Notification Bell -->
+          <button class="btn-icon" id="notifBellBtn" title="การแจ้งเตือน" aria-label="การแจ้งเตือน">
+            <span>🔔</span>
+            <span class="badge-counter" id="unreadNotifCounter" style="display: none;">0</span>
+          </button>
+          <!-- User Profile / Logout -->
+          <button class="btn-icon" id="userMenuBtn" title="ออกจากระบบ" aria-label="ออกจากระบบ">
+            <span>🚪</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- App Main Content Screen Views -->
+      <main class="app-content" id="appContent">
+
+        <!-- ===================================================================
+             หน้าจอที่ 1: เข้าสู่ระบบ (Login - FR-01)
+             =================================================================== -->
+        <section id="screen-login" class="screen">
+          <div style="text-align: center; margin-top: 20px; margin-bottom: 24px;">
+            <div style="font-size: 3.5rem; margin-bottom: 8px; filter: drop-shadow(0 0 10px var(--primary-glow)); animation: pixelFloat 2.5s infinite ease-in-out;">👾</div>
+            <h2 class="section-title" style="font-size: 1.4rem; color: #ffffff; text-align: center; text-shadow: 2px 2px 0px #b80053, 0 0 10px var(--primary-glow);">ระบบจองห้องประชุม</h2>
+            <p style="font-size: 0.82rem; color: var(--text-muted); font-family: var(--pixel-font);">✦ MEETING ROOM BOOKING ✦</p>
+          </div>
+
+          <form id="loginForm" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="loginUsername">ชื่อผู้ใช้งาน (Username / Email) <span class="required">*</span></label>
+              <input type="text" id="loginUsername" class="form-input" placeholder="เช่น somchai หรือ email" value="somchai" autocomplete="username">
+              <div class="form-error"></div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="loginPassword">รหัสผ่าน (Password) <span class="required">*</span></label>
+              <div class="input-password-wrapper">
+                <input type="password" id="loginPassword" class="form-input" placeholder="กรอกรหัสผ่าน" value="password123" autocomplete="current-password">
+                <button type="button" class="toggle-pwd-btn" id="toggleLoginPwd" title="ดูรหัสผ่าน" aria-label="แสดงรหัสผ่าน">👁</button>
+              </div>
+              <div class="form-error"></div>
+            </div>
+
+            <label class="form-check">
+              <input type="checkbox" id="loginRemember" checked>
+              <span class="form-check-label">จดจำการเข้าสู่ระบบ</span>
+            </label>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: 10px;">
+              ▶ เข้าสู่ระบบ (START LOGIN)
+            </button>
+          </form>
+
+          <!-- Quick Login Presets for Evaluator -->
+          <div style="margin-top: 24px; padding: 14px; background: var(--bg-card-inner); border: 2px solid var(--secondary-border); text-align: center; box-shadow: 2px 2px 0px #0b0217;">
+            <div style="font-size: 0.75rem; color: var(--cyan-accent); margin-bottom: 8px; font-weight: 700; font-family: var(--pixel-font);">🎮 คลิกเพื่อทดสอบเข้าใช้งานด่วน:</div>
+            <div style="display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;">
+              <button type="button" class="btn btn-sm btn-outline" onclick="app.quickLogin('somchai')">👨‍💼 ผู้จองทั่วไป</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="app.quickLogin('wiphada')">👩‍💼 ผู้อนุมัติ</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="app.quickLogin('kittisak')">👨‍🔧 เจ้าหน้าที่/Admin</button>
+            </div>
+          </div>
+
+          <div style="margin-top: 20px; text-align: center; font-size: 0.75rem; color: var(--text-muted); font-family: var(--pixel-font);">
+            * หากลืมรหัสผ่าน กรุณาติดต่อฝ่ายไอที (PRESS IT SUPPORT)
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             หน้าจอที่ 2: ค้นหาและตรวจสอบห้องว่าง (Home / Search - FR-02, FR-03)
+             =================================================================== -->
+        <section id="screen-search" class="screen">
+          <div class="card" style="padding: 16px; margin-bottom: 16px;">
+            <div class="section-header" style="margin-bottom: 12px;">
+              <div>
+                <h2 class="section-title">ค้นหาห้องประชุมว่าง</h2>
+                <p class="section-subtitle">ระบุวัน เวลา และจำนวนคนเพื่อตรวจสอบห้องที่พร้อมใช้งาน</p>
+              </div>
+            </div>
+
+            <form id="searchFilterForm" novalidate>
+              <div class="form-group" style="margin-bottom: 10px;">
+                <label class="form-label" for="filterDate">วันที่ต้องการจอง <span class="required">*</span></label>
+                <input type="date" id="filterDate" class="form-input">
+                <div class="form-error"></div>
+              </div>
+
+              <div class="form-row-2" style="margin-bottom: 10px;">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label class="form-label" for="filterStartTime">เวลาเริ่ม <span class="required">*</span></label>
+                  <select id="filterStartTime" class="form-select"></select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label class="form-label" for="filterEndTime">เวลาสิ้นสุด <span class="required">*</span></label>
+                  <select id="filterEndTime" class="form-select"></select>
+                  <div class="form-error"></div>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 10px;">
+                <label class="form-label" for="filterAttendees">จำนวนผู้เข้าร่วม (คน) <span class="required">*</span></label>
+                <select id="filterAttendees" class="form-select">
+                  <option value="1">1 - 4 คน</option>
+                  <option value="8">5 - 8 คน</option>
+                  <option value="10" selected>9 - 12 คน</option>
+                  <option value="20">13 - 30 คน</option>
+                </select>
+              </div>
+
+              <!-- Optional Equipment Filter -->
+              <div class="form-group" style="margin-bottom: 12px;">
+                <label class="form-label">อุปกรณ์ประจำห้องที่ต้องการ (ตัวเลือกเสริม):</label>
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                  <label class="form-check" style="margin-bottom: 0;">
+                    <input type="checkbox" id="filterEquipTV" value="ทีวี">
+                    <span class="form-check-label" style="font-size: 0.8rem;">จอทีวี</span>
+                  </label>
+                  <label class="form-check" style="margin-bottom: 0;">
+                    <input type="checkbox" id="filterEquipProj" value="โปรเจคเตอร์">
+                    <span class="form-check-label" style="font-size: 0.8rem;">โปรเจคเตอร์</span>
+                  </label>
+                  <label class="form-check" style="margin-bottom: 0;">
+                    <input type="checkbox" id="filterEquipBoard" value="ไวท์บอร์ด">
+                    <span class="form-check-label" style="font-size: 0.8rem;">ไวท์บอร์ด</span>
+                  </label>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block">
+                🔍 ค้นหาห้องว่าง
+              </button>
+            </form>
+          </div>
+
+          <!-- Search Results Header -->
+          <div class="section-header">
+            <h3 class="section-title" id="searchResultCountTitle">ผลการค้นหาห้องประชุม</h3>
+            <span class="section-subtitle" id="searchSummaryLabel">16 พ.ย. 69 (09:00 - 11:00)</span>
+          </div>
+
+          <!-- Room Cards List -->
+          <div id="roomCardListContainer"></div>
+        </section>
+
+        <!-- ===================================================================
+             หน้าจอที่ 3: ฟอร์มส่งคำขอจองและยืมอุปกรณ์ (FR-04)
+             =================================================================== -->
+        <section id="screen-booking" class="screen">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px;">
+            <button type="button" class="btn btn-sm btn-outline" id="btnBackToSearch">
+              ❮ ย้อนกลับ
+            </button>
+            <h2 class="section-title" id="bookingScreenRoomTitle" style="margin: 0;">จองห้องประชุม</h2>
+          </div>
+
+          <!-- Selected Room Summary -->
+          <div class="summary-box">
+            <div class="summary-row">
+              <span>📅 วันที่:</span>
+              <strong id="summaryBookingDate">16 พ.ย. 2569</strong>
+              <span>| ⏰ เวลา:</span>
+              <strong id="summaryBookingTime">09:00 - 11:00</strong>
+            </div>
+            <div class="summary-row">
+              <span>📍 สถานที่:</span>
+              <strong id="summaryBookingLocation">ชั้น 3</strong>
+              <span>| 👥 รองรับสูงสุด:</span>
+              <strong id="summaryBookingMaxCap">12 คน</strong>
+            </div>
+          </div>
+
+          <!-- Booking Form -->
+          <form id="bookingSubmissionForm" action="process_booking.php" method="POST" novalidate>
+            <input type="hidden" id="bookingRoomId" name="room_id" value="room-01">
+
+            <div class="form-group">
+              <label class="form-label" for="bookingTitle">หัวข้อการประชุม <span class="required">*</span></label>
+              <input type="text" id="bookingTitle" name="booking_title" class="form-input" placeholder="เช่น ประชุมสรุปยอดขายประจำเดือน" value="ประชุมสรุปยอดขายประจำเดือน" required>
+              <div class="form-error"></div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="bookingAttendees">จำนวนผู้เข้าร่วม (คน) <span class="required">*</span></label>
+              <input type="number" id="bookingAttendees" name="booking_attendees" class="form-input" min="1" max="100" value="10" required>
+              <div class="form-error"></div>
+            </div>
+
+            <!-- Standard Room Equipment (Included) -->
+            <div class="form-group">
+              <label class="form-label">อุปกรณ์พื้นฐานประจำห้อง (มีให้แล้ว):</label>
+              <div id="bookingStandardEquipList" class="tag-list">
+                <span class="badge badge-success">✅ สมาร์ททีวี 65 นิ้ว</span>
+                <span class="badge badge-success">✅ ไวท์บอร์ด</span>
+              </div>
+            </div>
+
+            <!-- Additional Borrowable Equipment with Steppers -->
+            <div class="form-group">
+              <label class="form-label">ยืมอุปกรณ์เสริมเพิ่มเติม (เลือกได้ตามต้องการ):</label>
+              <p style="font-size: 0.75rem; color: var(--gray-500); margin-bottom: 8px;">
+                ระบบตรวจสอบจำนวนคงเหลือแบบ Real-time เพื่อป้องกันการยืมเกินสต็อก
+              </p>
+              <div id="equipmentStepperContainer"></div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="bookingNote">หมายเหตุถึงเจ้าหน้าที่ (ถ้ามี)</label>
+              <textarea id="bookingNote" name="booking_note" class="form-textarea" rows="2" placeholder="เช่น ขอจัดโต๊ะแบบตัว U, ขอเปิดแอร์ล่วงหน้า">ขอจัดโต๊ะแบบตัว U</textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: 12px;">
+              ยืนยันส่งคำขอจอง
+            </button>
+          </form>
+        </section>
+
+        <!-- ===================================================================
+             หน้าจอที่ 4: รายการจองของฉัน & ยกเลิก (My Bookings - FR-06)
+             =================================================================== -->
+        <section id="screen-my-bookings" class="screen">
+          <div class="section-header">
+            <h2 class="section-title">การจองของฉัน</h2>
+            <button type="button" class="btn btn-sm btn-outline" id="btnRefreshBookings" title="รีเฟรชข้อมูล">🔄 รีเฟรช</button>
+          </div>
+
+          <!-- Status Tabs -->
+          <nav class="tab-container" aria-label="แท็บสถานะการจอง">
+            <button type="button" class="tab-btn active" data-tab="pending">รออนุมัติ <span id="tabBadgePending" class="badge-counter" style="position: static; margin-left: 2px;">1</span></button>
+            <button type="button" class="tab-btn" data-tab="approved">อนุมัติแล้ว</button>
+            <button type="button" class="tab-btn" data-tab="history">ประวัติ</button>
+          </nav>
+
+          <!-- Bookings List Container -->
+          <div id="myBookingsListContainer"></div>
+        </section>
+
+        <!-- ===================================================================
+             หน้าจอที่ 5: อนุมัติ/ปฏิเสธคำขอ (Approval Queue - FR-05)
+             =================================================================== -->
+        <section id="screen-approval" class="screen">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px;">
+            <button type="button" class="btn btn-sm btn-outline" id="btnBackToAdminMenu">
+              ❮ ย้อนกลับ
+            </button>
+            <h2 class="section-title" id="approvalTitleHeader" style="margin: 0;">พิจารณาคำขอจอง</h2>
+          </div>
+
+          <!-- Request Details Card -->
+          <div class="card" style="padding: 16px; margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+              <div>
+                <span class="badge badge-warning" id="approvalStatusBadge">🟡 รออนุมัติ</span>
+                <h3 class="room-card-title" id="approvalReqTopic" style="margin-top: 6px;">ประชุมสรุปยอดขายประจำเดือน</h3>
+              </div>
+              <span id="approvalReqId" style="font-size: 0.8rem; font-weight: 700; color: var(--gray-500);">#BK-042</span>
+            </div>
+
+            <div class="summary-box" style="margin-bottom: 12px;">
+              <div class="summary-row">
+                <span>👤 ผู้ขอจอง:</span>
+                <strong id="approvalReqUser">นายสมชาย ใจดี (ฝ่ายขาย)</strong>
+              </div>
+              <div class="summary-row">
+                <span>🏢 ห้องประชุม:</span>
+                <strong id="approvalReqRoom">ห้องประชุม A (ชั้น 3)</strong>
+              </div>
+              <div class="summary-row">
+                <span>👥 จำนวน:</span>
+                <strong id="approvalReqAttendees">10 คน</strong>
+              </div>
+              <div class="summary-row">
+                <span>📅 วันที่ & เวลา:</span>
+                <strong id="approvalReqTime">16 พ.ย. 69 | 09:00 - 11:00</strong>
+              </div>
+              <div class="summary-row">
+                <span>🎙️ อุปกรณ์เสริม:</span>
+                <strong id="approvalReqEquip">ไมโครโฟนไร้สาย (2)</strong>
+              </div>
+              <div class="summary-row">
+                <span>📝 หมายเหตุ:</span>
+                <span id="approvalReqNote">ขอจัดโต๊ะแบบตัว U</span>
+              </div>
+            </div>
+
+            <!-- Automated System Check Indicator -->
+            <div style="background: var(--success-bg); border: 1px solid var(--success-border); border-radius: var(--radius-md); padding: 10px 12px; margin-bottom: 16px;">
+              <div style="font-size: 0.75rem; font-weight: 700; color: var(--success-text); margin-bottom: 4px;">ผลการตรวจสอบอัตโนมัติ (System Checks):</div>
+              <div style="font-size: 0.75rem; color: var(--success-text);" id="approvalConflictCheckText">✅ ตรวจสอบตารางห้อง: ไม่มีเวลาทับซ้อน</div>
+              <div style="font-size: 0.75rem; color: var(--success-text);" id="approvalEquipCheckText">✅ ตรวจสอบอุปกรณ์: ไมค์ลอยและอุปกรณ์พร้อมใช้งาน</div>
+            </div>
+
+            <!-- Rejection Reason Input -->
+            <div class="form-group">
+              <label class="form-label" for="approvalRejectReason">
+                เหตุผลการปฏิเสธ (จำเป็นต้องระบุหากเลือก "ปฏิเสธ" ตาม FR-05) <span class="required">*</span>
+              </label>
+              <textarea id="approvalRejectReason" class="form-textarea" rows="2" placeholder="ระบุเหตุผล เช่น ติดภารกิจด่วน, อุปกรณ์ชำรุดกะทันหัน"></textarea>
+              <div class="form-error"></div>
+            </div>
+
+            <!-- Action Buttons: Reject & Approve -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px;">
+              <button type="button" class="btn btn-outline-danger btn-block" id="btnRejectBooking">
+                ❌ ปฏิเสธ
+              </button>
+              <button type="button" class="btn btn-success btn-block" id="btnApproveBooking">
+                ✅ อนุมัติ
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             หน้าจอที่ 6: จัดการห้องและอุปกรณ์ (Room Management - FR-08)
+             =================================================================== -->
+        <section id="screen-rooms-admin" class="screen">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">จัดการข้อมูลห้องประชุม</h2>
+              <p class="section-subtitle">สำหรับเจ้าหน้าที่ดูแลอาคารและสถานที่ (FR-08)</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" id="btnOpenAddRoomModal">
+              + เพิ่มห้องประชุม
+            </button>
+          </div>
+
+          <div id="adminRoomListContainer"></div>
+        </section>
+
+        <!-- ===================================================================
+             หน้าจอที่ 7: รายงานและประวัติการใช้งาน (Reports - FR-09)
+             =================================================================== -->
+        <section id="screen-reports" class="screen">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">รายงานและประวัติการใช้ห้อง</h2>
+              <p class="section-subtitle">สรุปสถิติและประวัติการใช้งาน (FR-09)</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline" id="btnExportCSV">
+              📥 ส่งออก CSV
+            </button>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="card" style="padding: 12px; margin-bottom: 14px;">
+            <div class="form-row-2">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="reportDateRange">ช่วงเวลา</label>
+                <select id="reportDateRange" class="form-select">
+                  <option value="month">เดือนนี้ (พ.ย. 2569)</option>
+                  <option value="all">ทั้งหมด</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="reportRoomFilter">ห้องประชุม</label>
+                <select id="reportRoomFilter" class="form-select">
+                  <option value="all">ทั้งหมด</option>
+                  <option value="room-a">ห้องประชุม A</option>
+                  <option value="room-big">ห้องประชุมใหญ่</option>
+                  <option value="room-b">ห้องประชุม B</option>
+                  <option value="room-c">ห้องย่อย C</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Summary Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-card-val" id="kpiTotalBookings">48</div>
+              <div class="kpi-card-label">จองทั้งหมด (ครั้ง)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card-val" style="color: var(--success);" id="kpiApprovedBookings">42</div>
+              <div class="kpi-card-label">อนุมัติแล้ว</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card-val" style="color: var(--danger);" id="kpiRejectedBookings">4</div>
+              <div class="kpi-card-label">ปฏิเสธ</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card-val" style="color: var(--gray-500);" id="kpiCancelledBookings">2</div>
+              <div class="kpi-card-label">ยกเลิก</div>
+            </div>
+          </div>
+
+          <!-- Recent Usage Table/List -->
+          <div class="card" style="padding: 14px;">
+            <h4 style="font-size: 0.85rem; font-weight: 700; margin-bottom: 10px; color: #ffffff; font-family: var(--pixel-font);">ประวัติการใช้งานล่าสุด</h4>
+            <div id="reportLogsListContainer"></div>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             หน้าจอที่ 8: ศูนย์การแจ้งเตือน (Notifications Center - FR-07)
+             =================================================================== -->
+        <section id="screen-notifications" class="screen">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">การแจ้งเตือน</h2>
+              <p class="section-subtitle">ผลการอนุมัติและเตือนก่อนถึงเวลาประชุม (FR-07)</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline" id="btnMarkAllNotifsRead">
+              อ่านทั้งหมดแล้ว
+            </button>
+          </div>
+
+          <div id="notificationsListContainer"></div>
+        </section>
+
+      </main>
+
+      <!-- Bottom Navigation Bar (Mobile-first Nav) -->
+      <nav class="bottom-nav" id="bottomNav" aria-label="เมนูหลัก">
+        <button type="button" class="nav-item active" data-screen="screen-search">
+          <span class="nav-icon">🔍</span>
+          <span>ค้นหา</span>
+        </button>
+        <button type="button" class="nav-item" data-screen="screen-my-bookings">
+          <span class="nav-icon">📅</span>
+          <span>การจอง</span>
+          <span class="nav-badge" id="navMyBookingBadge" style="display: none;">1</span>
+        </button>
+        <button type="button" class="nav-item" data-screen="screen-notifications">
+          <span class="nav-icon">🔔</span>
+          <span>แจ้งเตือน</span>
+          <span class="nav-badge" id="navNotifBadge" style="display: none;">0</span>
+        </button>
+        <button type="button" class="nav-item" id="navItemAdmin" data-screen="screen-admin-menu">
+          <span class="nav-icon">⚙️</span>
+          <span>จัดการ</span>
+        </button>
+      </nav>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       Modal Sheets & Dialogs
+       =================================================================== -->
+  
+  <!-- 1. Modal จัดการระบบ (Admin / Staff Submenu Sheet) -->
+  <div id="modalAdminMenu" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalAdminMenuTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalAdminMenuTitle">เมนูผู้ดูแลระบบ & ผู้อนุมัติ</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="modalAdminMenu">&times;</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button type="button" class="btn btn-outline btn-block" style="justify-content: flex-start; padding: 14px;" id="btnGoToApprovalList">
+          <span style="font-size: 1.2rem;">📋</span>
+          <div style="text-align: left;">
+            <div style="font-weight: 700;">รายการรออนุมัติ (Approval Queue)</div>
+            <div style="font-size: 0.75rem; color: var(--gray-500);">ตรวจสอบและอนุมัติคำขอจองห้องประชุม (FR-05)</div>
+          </div>
+        </button>
+        <button type="button" class="btn btn-outline btn-block" style="justify-content: flex-start; padding: 14px;" id="btnGoToRoomAdmin">
+          <span style="font-size: 1.2rem;">🏢</span>
+          <div style="text-align: left;">
+            <div style="font-weight: 700;">จัดการห้องและอุปกรณ์ (Room Management)</div>
+            <div style="font-size: 0.75rem; color: var(--gray-500);">เพิ่ม แก้ไข และตั้งค่าปิดปรับปรุงห้อง (FR-08)</div>
+          </div>
+        </button>
+        <button type="button" class="btn btn-outline btn-block" style="justify-content: flex-start; padding: 14px;" id="btnGoToReports">
+          <span style="font-size: 1.2rem;">📊</span>
+          <div style="text-align: left;">
+            <div style="font-weight: 700;">รายงานและประวัติการใช้งาน (Reports)</div>
+            <div style="font-size: 0.75rem; color: var(--gray-500);">ดูสถิติและส่งออกรายงาน CSV (FR-09)</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Modal รายละเอียดการจอง & ยกเลิกการจอง (Booking Detail & Cancel Action - FR-06) -->
+  <div id="modalBookingDetail" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bookingDetailModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="bookingDetailModalTitle">รายละเอียดการจอง</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="modalBookingDetail">&times;</button>
+      </div>
+      <div id="bookingDetailContent"></div>
+      <div class="modal-actions" id="bookingDetailActions"></div>
+    </div>
+  </div>
+
+  <!-- 3. Modal เพิ่ม/แก้ไขห้องประชุม (Add/Edit Room Modal - FR-08) -->
+  <div id="modalEditRoom" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalEditRoomTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalEditRoomTitle">เพิ่มห้องประชุมใหม่</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="modalEditRoom">&times;</button>
+      </div>
+      <form id="roomEditForm" novalidate>
+        <input type="hidden" id="editRoomId">
+        <div class="form-group">
+          <label class="form-label" for="editRoomName">ชื่อห้องประชุม <span class="required">*</span></label>
+          <input type="text" id="editRoomName" class="form-input" placeholder="เช่น ห้องประชุม D (Creative Lab)">
+          <div class="form-error"></div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="editRoomFloor">ชั้นที่ตั้ง <span class="required">*</span></label>
+            <input type="text" id="editRoomFloor" class="form-input" placeholder="เช่น ชั้น 3">
+            <div class="form-error"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editRoomCapacity">ความจุสูงสุด (คน) <span class="required">*</span></label>
+            <input type="number" id="editRoomCapacity" class="form-input" min="1" placeholder="เช่น 12">
+            <div class="form-error"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editRoomEquip">อุปกรณ์พื้นฐานประจำห้อง (คั่นด้วยจุลภาค ,)</label>
+          <input type="text" id="editRoomEquip" class="form-input" placeholder="เช่น ทีวี 65 นิ้ว, ไวท์บอร์ด, Wi-Fi">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editRoomStatus">สถานะห้อง</label>
+          <select id="editRoomStatus" class="form-select">
+            <option value="active">🟢 เปิดใช้งานปกติ</option>
+            <option value="maintenance">🔧 ปิดปรับปรุงชั่วคราว</option>
+          </select>
+        </div>
+        <div class="form-group" id="editRoomStatusNoteGroup" style="display: none;">
+          <label class="form-label" for="editRoomStatusNote">หมายเหตุการปิดปรับปรุง</label>
+          <input type="text" id="editRoomStatusNote" class="form-input" placeholder="เช่น ซ่อมระบบแอร์ กำหนดเสร็จ 18 พ.ย.">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" data-close-modal="modalEditRoom">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary" style="flex: 1;">บันทึกข้อมูล (Mock)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JavaScript Scripts -->
+  <script src="js/mock-data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
